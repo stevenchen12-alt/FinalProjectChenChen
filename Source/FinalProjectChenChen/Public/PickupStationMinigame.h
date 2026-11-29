@@ -1,14 +1,9 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "PickupStationMinigame.generated.h"
 
-/**
- * 
- */
 UCLASS()
 class FINALPROJECTCHENCHEN_API UPickupStationMinigame : public UUserWidget
 {
@@ -16,28 +11,47 @@ class FINALPROJECTCHENCHEN_API UPickupStationMinigame : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Minigame")
-	int32 StopAndEvaluate();
-	
+	int32 EvaluateClick();
+
 	UFUNCTION(BlueprintPure, Category = "Minigame")
-	float GetPointerAlpha() const { return PointerAlpha;}
+	float GetPointerAlpha() const { return PointerAlpha; }
+
+	UFUNCTION(BlueprintPure, Category = "Minigame")
+	bool IsPointerFrozen() const { return bIsFrozen; }
+
 protected:
 	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	
 	UFUNCTION(BlueprintImplementableEvent, Category = "Minigame")
-	void OnZoneLanded(int32 BlocksAwarded);
-	
+	void OnZoneLanded(int32 BlocksAwarded, float NewSpeed);
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Minigame Tuning", meta = (ClampMin = "0.1"))
-	float PointerSpeed = 1.4f;
+	float BasePointerSpeed = 1.2f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Minigame Tuning", meta = (ClampMin = "0.0"))
+	float SpeedIncreasePerHit = 0.35f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Minigame Tuning", meta = (ClampMin = "0.5"))
+	float MaxPointerSpeed = 5.0f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Minigame Tuning", meta = (ClampMin = "0.0", Units = "s"))
+	float RedFreezeDuration = 0.5f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Minigame Tuning", meta = (ClampMin = "0.01", ClampMax = "0.5"))
-	float GreenHalfWidth = 0.08f;
+	float GreenHalfWidth = 0.04f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Minigame Tuning", meta = (ClampMin = "0.05", ClampMax = "0.5"))
-	float LightGreenHalfWidth = 0.25f;
+	float LightGreenHalfWidth = 0.125f;
+
 private:
+	void UnfreezePointer();
+
 	float PointerAlpha = 0.0f;
 	float Direction = 1.0f;
-	bool IsMoving = true;
-};
+	float CurrentSpeed = 1.2f;
+	bool bIsFrozen = false;
 
+	FTimerHandle FreezeTimerHandle;
+};

@@ -1,59 +1,98 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "PickupStationMinigame.h"
+#include "TimerManager.h"
 
 void UPickupStationMinigame::NativeConstruct()
 {
 	Super::NativeConstruct();
+
 	PointerAlpha = 0.0f;
 	Direction = 1.0f;
-	IsMoving = true;
+	CurrentSpeed = BasePointerSpeed;
+	bIsFrozen = false;
+}
+
+void UPickupStationMinigame::NativeDestruct()
+{
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(FreezeTimerHandle);
+	}
+
+	Super::NativeDestruct();
 }
 
 void UPickupStationMinigame::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
-	
-	if (!IsMoving)
+
+	if (bIsFrozen)
 	{
 		return;
 	}
-	PointerAlpha += Direction * PointerSpeed * InDeltaTime;
-	
+
+	PointerAlpha += Direction * CurrentSpeed * InDeltaTime;
+
 	if (PointerAlpha >= 1.0f)
 	{
 		PointerAlpha = 1.0f;
 		Direction = -1.0f;
-	} else if (PointerAlpha <= 0.0f)
+	}
+	else if (PointerAlpha <= 0.0f)
 	{
 		PointerAlpha = 0.0f;
 		Direction = 1.0f;
 	}
 }
 
-int32 UPickupStationMinigame::StopAndEvaluate()
+int32 UPickupStationMinigame::EvaluateClick()
 {
-	if (!IsMoving)
+	if (bIsFrozen)
 	{
 		return 0;
 	}
-	IsMoving = false;
-	
+
 	const float DistanceFromCenter = FMath::Abs(PointerAlpha - 0.5f);
-	int32 BlocksRewarded = 0;
+	int32 AwardedBlocks = 0;
+
 	if (DistanceFromCenter <= GreenHalfWidth)
 	{
-		BlocksRewarded = 3;
-	} else if (DistanceFromCenter <= LightGreenHalfWidth)
-	{
-		BlocksRewarded = 1;
-	} else
-	{
-		BlocksRewarded = 0;
+		AwardedBlocks = 3; // Green zone
 	}
-	
-	OnZoneLanded(BlocksRewarded);
-	return BlocksRewarded;
+	else if (DistanceFromCenter <= LightGreenHalfWidth)
+	{
+		AwardedBlocks = 1; // Light Green zone
+	}
+	else
+	{
+		AwardedBlocks = 0; // Red zone
+	}
+
+	if (AwardedBlocks > 0)
+	{
+		CurrentSpeed = FMath::Min(CurrentSpeed + SpeedIncreasePerHit, MaxPointerSpeed);
+	}
+	else
+	{
+		CurrentSpeed = BasePointerSpeed;
+		bIsFrozen = true;
+
+		if (UWorld* World = GetWorld())
+		{
+			World->GetTimerManager().SetTimer(
+				FreezeTimerHandle,
+				this,
+				&UPickupStationMinigame::UnfreezePointer,
+				RedFreezeDuration,
+				false
+			);
+		}
+	}
+
+	OnZoneLanded(AwardedBlocks, CurrentSpeed);
+	return AwardedBlocks;
 }
 
+void UPickupStationMinigame::UnfreezePointer()
+{
+	bIsFrozen = false;
+}

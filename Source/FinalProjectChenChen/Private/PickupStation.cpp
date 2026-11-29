@@ -4,7 +4,6 @@
 #include "FinalCharacter.h"
 #include "InventoryComponent.h"
 #include "PickupStationMinigame.h"
-#include "TimerManager.h"
 
 APickupStation::APickupStation()
 {
@@ -35,13 +34,7 @@ void APickupStation::BeginPlay()
 
 void APickupStation::EndPlay(const EEndPlayReason::Type Reason)
 {
-	if (GetWorld())
-	{
-		GetWorld()->GetTimerManager().ClearTimer(RestockTimer);
-		GetWorld()->GetTimerManager().ClearTimer(CloseUITimer);
-	}
 	CloseMinigameUI();
-
 	Super::EndPlay(Reason);
 }
 
@@ -49,10 +42,16 @@ void APickupStation::HandleBeginOverlap(UPrimitiveComponent* OverlappedComp, AAc
 										UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 										bool bFromSweep, const FHitResult& Sweep)
 {
-	if (!bAvailable || ActiveWidget) return;
+	if (ActiveWidget)
+	{
+		return;
+	}
 
 	AFinalCharacter* PlayerCharacter = Cast<AFinalCharacter>(OtherActor);
-	if (!PlayerCharacter || !MinigameWidgetClass) return;
+	if (!PlayerCharacter || !MinigameWidgetClass)
+	{
+		return;
+	}
 
 	if (APlayerController* PC = Cast<APlayerController>(PlayerCharacter->GetController()))
 	{
@@ -61,7 +60,6 @@ void APickupStation::HandleBeginOverlap(UPrimitiveComponent* OverlappedComp, AAc
 		{
 			ActiveWidget->AddToViewport();
 			OverlappingPlayer = PlayerCharacter;
-			bMinigameResolved = false;
 			PlayerCharacter->SetActivePickupStation(this);
 		}
 	}
@@ -79,13 +77,12 @@ void APickupStation::HandleEndOverlap(UPrimitiveComponent* OverlappedComp, AActo
 
 void APickupStation::AttemptStopMinigame()
 {
-	if (!ActiveWidget || bMinigameResolved || !OverlappingPlayer)
+	if (!ActiveWidget || !OverlappingPlayer)
 	{
 		return;
 	}
 
-	bMinigameResolved = true;
-	const int32 BlocksToAward = ActiveWidget->StopAndEvaluate();
+	const int32 BlocksToAward = ActiveWidget->EvaluateClick();
 
 	if (BlocksToAward > 0 && OverlappingPlayer->InventoryComponent)
 	{
@@ -97,22 +94,6 @@ void APickupStation::AttemptStopMinigame()
 			}
 		}
 	}
-
-	// Put station on cooldown even if Red (0) was hit so timing has risk/reward
-	bAvailable = false;
-	OnAvailabilityChanged(false);
-
-	if (RestockSeconds > 0.0f)
-	{
-		GetWorld()->GetTimerManager().SetTimer(RestockTimer, this, &APickupStation::Restock, RestockSeconds, false);
-	}
-	else
-	{
-		Restock();
-	}
-
-	// Keep the stopped bar visible briefly (0.35s) before closing
-	GetWorld()->GetTimerManager().SetTimer(CloseUITimer, this, &APickupStation::CloseMinigameUI, 0.35f, false);
 }
 
 void APickupStation::CloseMinigameUI()
@@ -128,10 +109,4 @@ void APickupStation::CloseMinigameUI()
 		ActiveWidget->RemoveFromParent();
 		ActiveWidget = nullptr;
 	}
-}
-
-void APickupStation::Restock()
-{
-	bAvailable = true;
-	OnAvailabilityChanged(true);
 }

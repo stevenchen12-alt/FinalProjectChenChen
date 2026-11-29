@@ -3,12 +3,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Block.h"
-#include "PickupStationMinigame.h"
 #include "PickupStation.generated.h"
 
 class UBoxComponent;
 class UStaticMeshComponent;
-class UPickupMinigameWidget;
+class UPickupStationMinigame;
 class AFinalCharacter;
 
 UCLASS()
@@ -19,6 +18,7 @@ class FINALPROJECTCHENCHEN_API APickupStation : public AActor
 public:
 	APickupStation();
 
+	// Called by AFinalCharacter when Left Mouse Button is pressed while in range
 	UFUNCTION(BlueprintCallable, Category = "Pickup")
 	void AttemptStopMinigame();
 
@@ -36,10 +36,6 @@ protected:
 						  UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
 	void CloseMinigameUI();
-	void Restock();
-
-	UFUNCTION(BlueprintImplementableEvent, Category = "Pickup")
-	void OnAvailabilityChanged(bool bIsAvailable);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pickup")
 	EBlockType BlockType = EBlockType::RedBrick;
@@ -47,17 +43,11 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pickup")
 	TSubclassOf<UPickupStationMinigame> MinigameWidgetClass;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tuning", meta = (ClampMin = "0.0", Units = "s"))
-	float RestockSeconds = 5.0f;
-
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> MeshComp;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UBoxComponent> Trigger;
-
-	UPROPERTY(BlueprintReadOnly, Category = "Pickup")
-	bool bAvailable = true;
 
 private:
 	UPROPERTY(Transient)
@@ -65,8 +55,4 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<AFinalCharacter> OverlappingPlayer;
-
-	bool bMinigameResolved = false;
-	FTimerHandle RestockTimer;
-	FTimerHandle CloseUITimer;
 };
