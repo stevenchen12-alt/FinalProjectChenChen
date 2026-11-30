@@ -56,15 +56,15 @@ int32 UPickupStationMinigame::EvaluateClick()
 
 	if (DistanceFromCenter <= GreenHalfWidth)
 	{
-		AwardedBlocks = 3; // Green zone
+		AwardedBlocks = 3;
 	}
 	else if (DistanceFromCenter <= LightGreenHalfWidth)
 	{
-		AwardedBlocks = 1; // Light Green zone
+		AwardedBlocks = 1;
 	}
 	else
 	{
-		AwardedBlocks = 0; // Red zone
+		AwardedBlocks = 0;
 	}
 
 	if (AwardedBlocks > 0)
