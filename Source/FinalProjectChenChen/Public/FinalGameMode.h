@@ -67,6 +67,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Shop")
     void ToggleShop();
 
+    UFUNCTION(BlueprintCallable, Category = "Timer")
+    void PauseTimer();
+
+    UFUNCTION(BlueprintCallable, Category = "Timer")
+    void ResumeTimer();
+
 protected:
     // Index 0 = Day 1
     // Index 1 = Day 2
@@ -116,6 +122,8 @@ protected:
     TSubclassOf<UShopWidget> ShopWidgetClass;
     
 private:
+    bool bStartTimer = false;
+
     FTimerHandle LevelTimer;
 
     UPROPERTY()

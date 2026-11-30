@@ -48,5 +48,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Run")
     void SetDayIndex(int32 newIndex);
 
+    UFUNCTION(BlueprintCallable, Category = "Timer")
+    void StartTimer();
+
+    UFUNCTION(BlueprintCallable, Category = "Timer")
+    void StopTimer();
+
     bool bFirstLoad = true;
+    bool bStartTimer = false;
 };

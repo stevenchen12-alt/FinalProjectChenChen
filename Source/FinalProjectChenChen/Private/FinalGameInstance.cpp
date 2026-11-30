@@ -1,6 +1,5 @@
 // FinalGameInstance.cpp
 
-
 #include "FinalGameInstance.h"
 
 void UFinalGameInstance::RestartGame() {
@@ -22,4 +21,12 @@ void UFinalGameInstance::SetDayIndex(int32 newIndex) {
 	}
 
 	DayIndex = newIndex;
+}
+
+void UFinalGameInstance::StartTimer() {
+	bStartTimer = true;
+}
+
+void UFinalGameInstance::StopTimer() {
+	bStartTimer = false;
 }

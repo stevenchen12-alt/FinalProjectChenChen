@@ -50,6 +50,8 @@ void AFinalGameMode::BeginPlay() {
 				}
 			}
 		}
+
+		bStartTimer = FinalGameInstance->bStartTimer;
 	}
 
 	bGameOver = false;
@@ -124,8 +126,10 @@ void AFinalGameMode::BeginPlay() {
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("AFinalGameMode: No BuildPad found in level!"));
 	}
 
-	// Set timer for LevelSeconds. Calls HandleTimeExpired when time runs out
-	GetWorld()->GetTimerManager().SetTimer(LevelTimer, this, &AFinalGameMode::HandleTimeExpired, 1, true);
+	if (bStartTimer) {
+		// Set timer for LevelSeconds. Calls HandleTimeExpired when time runs out
+		GetWorld()->GetTimerManager().SetTimer(LevelTimer, this, &AFinalGameMode::HandleTimeExpired, 1, true);
+	}
 }
 
 void AFinalGameMode::EndPlay(const EEndPlayReason::Type Reason) {
@@ -255,6 +259,14 @@ void AFinalGameMode::HandleStartingNewPlayer_Implementation(APlayerController* N
 			IC->BindKey(EKeys::P, IE_Pressed, this, &AFinalGameMode::ToggleShop);
 		}
 	}
+}
+
+void AFinalGameMode::PauseTimer() {
+
+}
+
+void AFinalGameMode::ResumeTimer() {
+
 }
 
 void AFinalGameMode::NextLevel() {

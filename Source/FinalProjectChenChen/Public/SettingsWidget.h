@@ -18,7 +18,11 @@ public:
 	
 
 protected:
+	virtual void NativePreConstruct() override;
 	virtual void NativeConstruct() override;
+
+	UFUNCTION()
+	void NextScreen();
 
 	UFUNCTION()
 	void StartGame();
@@ -27,8 +31,22 @@ protected:
 	TObjectPtr<UButton> StartGameButton;
 
 	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> ButtonText;
+
+	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> TitleText;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> SettingsText;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Setting Text")
+	TArray<FText> SettingTitles;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Setting Text")
+	TArray<FText> SettingTexts;
+
+
+private:
+	int32 ScreenIndex = 0;
+	int32 TotalScreens = 4;
 };
