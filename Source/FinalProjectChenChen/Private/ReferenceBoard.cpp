@@ -1,6 +1,5 @@
 // ReferenceBoard.cpp
 
-
 #include "ReferenceBoard.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/WidgetComponent.h"
@@ -33,7 +32,7 @@ void AReferenceBoard::BeginPlay()
 
 	BuildPad = Cast<APlayerBuildPad>(UGameplayStatics::GetActorOfClass(GetWorld(), APlayerBuildPad::StaticClass()));
 
-	UpdateDisplayedImage();
+	GetWorldTimerManager().SetTimerForNextTick(this, &AReferenceBoard::UpdateDisplayedImage);
 }
 
 void AReferenceBoard::UpdateDisplayedImage() {
