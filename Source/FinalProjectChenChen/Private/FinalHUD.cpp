@@ -11,8 +11,12 @@
 void AFinalHUD::BeginPlay()
 {
 	Super::BeginPlay();
-	FinalHUDWidget = CreateWidget(GetWorld(), FinalHUDWidgetClass);
-	FinalHUDWidget->AddToViewport();
+	UFinalGameInstance* GameInstance = Cast<UFinalGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	
+	if (!GameInstance || GameInstance->bStartTimer)
+	{
+		ShowHUD();
+	}
 }
 
 int32 AFinalHUD::GetCurrentScore()
@@ -55,4 +59,17 @@ int32 AFinalHUD::GetMoney() const
 		return GameMode->GetMoneyCollected();
 	}
 	return 0;
+}
+
+void AFinalHUD::ShowHUD()
+{
+	if (!FinalHUDWidget && FinalHUDWidgetClass)
+	{
+		FinalHUDWidget = CreateWidget<UUserWidget>(GetWorld(), FinalHUDWidgetClass);
+	}
+
+	if (FinalHUDWidget && !FinalHUDWidget->IsInViewport())
+	{
+		FinalHUDWidget->AddToViewport();
+	}
 }

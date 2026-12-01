@@ -36,5 +36,7 @@ public:
 	
 	UFUNCTION(BlueprintPure, Category = "HUD Data")
 	int32 GetMoney() const;
+	
+	void ShowHUD();
 }
 ;
