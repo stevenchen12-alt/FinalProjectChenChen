@@ -15,7 +15,7 @@ class FINALPROJECTCHENCHEN_API UNotificationWidget : public UUserWidget
 	
 public:
 	UFUNCTION(BlueprintCallable, Category = "UI")
-	void DisplayMessage(const FText& Message, float Duration = 3.0f);
+	void DisplayMessage(const FText& NotificationMessage, float Duration = 3.0f);
 
 protected:
 	UPROPERTY(meta = (BindWidget))

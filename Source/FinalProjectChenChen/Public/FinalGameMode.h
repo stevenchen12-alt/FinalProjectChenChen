@@ -13,6 +13,7 @@ class USettingsWidget;
 class UStructureTemplate;
 class UShopComponent;
 class UShopWidget;
+class UNotificationWidget;
 
 // Wrapper for list of templates for each day
 USTRUCT(BlueprintType) 
@@ -127,6 +128,15 @@ protected:
 
     UPROPERTY(EditDefaultsOnly, Category = "Shop")
     TSubclassOf<UShopWidget> ShopWidgetClass;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Notifications")
+    TSubclassOf<UNotificationWidget> NotificationWidgetClass;
+
+    UPROPERTY()
+    TObjectPtr<UNotificationWidget> ActiveNotificationWidget;
+
+    UFUNCTION(BlueprintCallable, Category = "Notifications")
+    void ShowPlayerMessage(const FText& NotificationMessage, float Duration = 3.0f);
     
 private:
     bool bStartTimer = false;

@@ -4,9 +4,9 @@
 #include "Components/TextBlock.h"
 #include "TimerManager.h"
 
-void UNotificationWidget::DisplayMessage(const FText& Message, float Duration) {
+void UNotificationWidget::DisplayMessage(const FText& NotificationMessage, float Duration) {
 	if (MessageText) {
-		MessageText->SetText(Message);
+		MessageText->SetText(NotificationMessage);
 	}
 
 	if (!IsInViewport()) {

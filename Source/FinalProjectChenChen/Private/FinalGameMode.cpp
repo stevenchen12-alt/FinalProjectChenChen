@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "ResultWidget.h"
 #include "SettingsWidget.h"
+#include "NotificationWidget.h"
 #include "FinalGameInstance.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
@@ -15,7 +16,6 @@
 #include "ShopWidget.h"
 #include "SubmitButton.h"
 #include "InventoryComponent.h"
-
 
 AFinalGameMode::AFinalGameMode() {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
@@ -137,6 +137,22 @@ void AFinalGameMode::EndPlay(const EEndPlayReason::Type Reason) {
 	Super::EndPlay(Reason);
 }
 
+void AFinalGameMode::ShowPlayerMessage(const FText& NotificationMessage, float Duration) {
+	if (!NotificationWidgetClass) {
+		return;
+	}
+
+	if (!ActiveNotificationWidget) {
+		if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0)) {
+			ActiveNotificationWidget = CreateWidget<UNotificationWidget>(PC, NotificationWidgetClass);
+		}
+	}
+
+	if (ActiveNotificationWidget) {
+		ActiveNotificationWidget->DisplayMessage(NotificationMessage, Duration);
+	}
+}
+
 void AFinalGameMode::SubmitBuildResult(const FBuildEvaluationResult& Result) {
 	if (bGameOver) {
 		return;
@@ -152,12 +168,18 @@ void AFinalGameMode::SubmitBuildResult(const FBuildEvaluationResult& Result) {
 
 	AverageAccuracy = CalculateAverageAccuracy();
 
+	FString NotificationMessage;
+
 	if (LastEvaluation.bIsPerfectMatch) {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, FString::Printf(TEXT("100%% correct! +%d gems!"), MoneyAdded));
+		NotificationMessage = FString::Printf(TEXT("100%% correct! +%d gems!"), MoneyAdded);
+
+		ShowPlayerMessage(FText::FromString(NotificationMessage), 5.0f);
 	}
 
 	else {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, FString::Printf(TEXT("%d/%d blocks correct! +%d gems!"), LastEvaluation.NumCorrectBlocks, LastEvaluation.TotalTargetBlocks, MoneyAdded));
+		NotificationMessage = FString::Printf(TEXT("%d/%d blocks correct! +%d gems!"), LastEvaluation.NumCorrectBlocks, LastEvaluation.TotalTargetBlocks, MoneyAdded);
+		
+		ShowPlayerMessage(FText::FromString(NotificationMessage), 5.0f);
 	}
 
 	if (BuildPad) {
