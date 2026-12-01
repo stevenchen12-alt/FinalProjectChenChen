@@ -305,7 +305,7 @@ void AFinalGameMode::HandleStartingNewPlayer_Implementation(APlayerController* N
 			IC->BindKey(EKeys::C, IE_Pressed, this, &AFinalGameMode::DebugWinLevelLast);
 
 			// Bind 'm' to DebugAddMoney() through the player's input component
-			IC->BindKey(EKeys::P, IE_Pressed, this, &AFinalGameMode::DebugAddMoney);
+			IC->BindKey(EKeys::M, IE_Pressed, this, &AFinalGameMode::DebugAddMoney);
 
 			// Bind 'p' to ToggleShop() through the player's input component
 			IC->BindKey(EKeys::P, IE_Pressed, this, &AFinalGameMode::ToggleShop);
