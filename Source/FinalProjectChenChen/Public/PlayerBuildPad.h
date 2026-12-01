@@ -100,6 +100,26 @@ public:
 	
 	UFUNCTION(CallInEditor, Category = "Validation")
 	void BakeBlocksOnPadToTemplate();
+	
+	// Material applied as an overlay on placed blocks with the wrong material or wrong position
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Validation|Highlight")
+	TObjectPtr<UMaterialInterface> WrongBlockOverlayMaterial;
+
+	// Translucent red material applied to ghost blocks spawned where blocks are missing
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Validation|Highlight")
+	TObjectPtr<UMaterialInterface> MissingBlockGhostMaterial;
+
+	// Blueprint class used to spawn translucent missing-block ghosts (assign BP_Block)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Validation|Highlight")
+	TSubclassOf<ABlock> GhostBlockClass;
+
+	// Highlights missing and wrong blocks for Duration seconds (<= 0 stays on until cleared)
+	UFUNCTION(BlueprintCallable, Category = "Validation|Highlight")
+	void HighlightBuildErrors(float Duration = 5.0f);
+
+	// Removes all red overlays and missing-block ghosts
+	UFUNCTION(BlueprintCallable, Category = "Validation|Highlight")
+	void ClearBuildHighlights();
 
 private:
 	// Tracks the player's current blocks
@@ -108,4 +128,12 @@ private:
 
 	// Shifts all coordinates in a layout so its minimum x, y, z corner becomes (0, 0, 0)
 	static TMap<FIntVector, TObjectPtr<UMaterialInterface>> GetShiftedLayout(const TMap<FIntVector, TObjectPtr<UMaterialInterface>>& OriginalLayout);
+	
+	UPROPERTY()
+	TMap<FIntVector, TObjectPtr<ABlock>> PlacedBlockActors;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ABlock>> MissingGhostActors;
+
+	FTimerHandle ClearHighlightsTimer;
 };

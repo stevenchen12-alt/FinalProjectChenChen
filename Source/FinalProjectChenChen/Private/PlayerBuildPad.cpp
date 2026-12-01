@@ -72,8 +72,11 @@ void APlayerBuildPad::NotifyBlockPlaced(ABlock* Block) {
 	// Get the block's position and material and add it to player layout
 	FIntVector Position = WorldToGrid(Block->GetActorLocation());
 	UMaterialInterface* Material = Block->GetBlockMaterial();
-
+	
 	PlayerLayout.Add(Position, Material);
+	
+	PlacedBlockActors.Add(Position, Block);
+	ClearBuildHighlights();
 }
 
 void APlayerBuildPad::NotifyBlockRemoved(ABlock* Block) {
@@ -85,7 +88,12 @@ void APlayerBuildPad::NotifyBlockRemoved(ABlock* Block) {
 	FIntVector Position = WorldToGrid(Block->GetActorLocation());
 
 	PlayerLayout.Remove(Position);
+	
+	PlacedBlockActors.Remove(Position);
+
+	ClearBuildHighlights();
 }
+
 
 TMap<FIntVector, TObjectPtr<UMaterialInterface>> APlayerBuildPad::GetShiftedLayout(const TMap<FIntVector, TObjectPtr<UMaterialInterface>>& OriginalLayout) {
 	TMap<FIntVector, TObjectPtr<UMaterialInterface>> Result;
@@ -157,14 +165,16 @@ FBuildEvaluationResult APlayerBuildPad::EvaluateBuild() const {
 }
 
 void APlayerBuildPad::ClearBuildPad() {
+	ClearBuildHighlights();
 	ResetTrackedLayout();
+	PlacedBlockActors.Empty();
 
 	TArray<AActor*> FoundBlocks;
 
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABlock::StaticClass(), FoundBlocks);
 
 	for (AActor* BlockActor : FoundBlocks) {
-		if (BlockActor) {
+		if (BlockActor && BlockActor->ActorHasTag(FName("PlacedBlock"))) {
 			BlockActor->Destroy();
 		}
 	}
@@ -209,5 +219,134 @@ void APlayerBuildPad::BakeBlocksOnPadToTemplate()
 				ActiveTemplate->Layout.Add(GridCoord, Mat);
 			}
 		}
+	}
+}
+
+void APlayerBuildPad::ClearBuildHighlights()
+{
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().ClearTimer(ClearHighlightsTimer);
+	}
+
+	// Remove red overlay from all placed blocks
+	for (TPair<FIntVector, TObjectPtr<ABlock>>& Pair : PlacedBlockActors)
+	{
+		if (IsValid(Pair.Value))
+		{
+			if (UStaticMeshComponent* Mesh = Pair.Value->FindComponentByClass<UStaticMeshComponent>())
+			{
+				Mesh->SetOverlayMaterial(nullptr);
+			}
+		}
+	}
+
+	// Destroy spawned missing-block ghosts
+	for (ABlock* Ghost : MissingGhostActors)
+	{
+		if (IsValid(Ghost))
+		{
+			Ghost->Destroy();
+		}
+	}
+	MissingGhostActors.Empty();
+}
+
+void APlayerBuildPad::HighlightBuildErrors(float Duration)
+{
+	ClearBuildHighlights();
+
+	if (!ActiveTemplate || ActiveTemplate->Layout.IsEmpty() || !GetWorld())
+	{
+		return;
+	}
+
+	const float GridSize = ActiveTemplate->GridSize;
+	TMap<FIntVector, TObjectPtr<UMaterialInterface>> ShiftedTarget = GetShiftedLayout(ActiveTemplate->Layout);
+
+	// Determine where the shifted (0,0,0) origin maps on the pad:
+	// - If player has placed blocks, anchor to their minimum corner (matching EvaluateBuild)
+	// - If pad is empty, center the missing blueprint on the pad at Z = 0
+	FIntVector AnchorGrid = FIntVector::ZeroValue;
+
+	if (!PlayerLayout.IsEmpty())
+	{
+		FIntVector PlayerMin(INT32_MAX, INT32_MAX, INT32_MAX);
+		for (const TPair<FIntVector, TObjectPtr<UMaterialInterface>>& Entry : PlayerLayout)
+		{
+			PlayerMin.X = FMath::Min(PlayerMin.X, Entry.Key.X);
+			PlayerMin.Y = FMath::Min(PlayerMin.Y, Entry.Key.Y);
+			PlayerMin.Z = FMath::Min(PlayerMin.Z, Entry.Key.Z);
+		}
+		AnchorGrid = PlayerMin;
+	}
+	else
+	{
+		FIntVector MaxShifted(0, 0, 0);
+		for (const TPair<FIntVector, TObjectPtr<UMaterialInterface>>& Entry : ShiftedTarget)
+		{
+			MaxShifted.X = FMath::Max(MaxShifted.X, Entry.Key.X);
+			MaxShifted.Y = FMath::Max(MaxShifted.Y, Entry.Key.Y);
+		}
+		AnchorGrid = FIntVector(-MaxShifted.X / 2, -MaxShifted.Y / 2, 0);
+	}
+
+	// Build expected pad-space map
+	TMap<FIntVector, TObjectPtr<UMaterialInterface>> ExpectedPadLayout;
+	for (const TPair<FIntVector, TObjectPtr<UMaterialInterface>>& Entry : ShiftedTarget)
+	{
+		ExpectedPadLayout.Add(AnchorGrid + Entry.Key, Entry.Value);
+	}
+
+	// 1. Highlight placed blocks that are either in an extra/wrong spot or using the wrong material
+	for (const TPair<FIntVector, TObjectPtr<ABlock>>& PlacedEntry : PlacedBlockActors)
+	{
+		const FIntVector& PadCoord = PlacedEntry.Key;
+		ABlock* PlacedBlock = PlacedEntry.Value;
+		if (!IsValid(PlacedBlock))
+		{
+			continue;
+		}
+
+		const TObjectPtr<UMaterialInterface>* ExpectedMat = ExpectedPadLayout.Find(PadCoord);
+		const bool bIsWrongOrExtra = (!ExpectedMat) || (*ExpectedMat != PlacedBlock->GetBlockMaterial());
+
+		if (bIsWrongOrExtra && WrongBlockOverlayMaterial)
+		{
+			if (UStaticMeshComponent* Mesh = PlacedBlock->FindComponentByClass<UStaticMeshComponent>())
+			{
+				Mesh->SetOverlayMaterial(WrongBlockOverlayMaterial);
+			}
+		}
+	}
+
+	// 2. Spawn red translucent ghost blocks for every expected coordinate that is currently empty
+	if (GhostBlockClass && MissingBlockGhostMaterial)
+	{
+		for (const TPair<FIntVector, TObjectPtr<UMaterialInterface>>& ExpectedEntry : ExpectedPadLayout)
+		{
+			const FIntVector& PadCoord = ExpectedEntry.Key;
+			if (!PlayerLayout.Contains(PadCoord))
+			{
+				const FVector LocalPos(PadCoord.X * GridSize, PadCoord.Y * GridSize, PadCoord.Z * GridSize);
+				const FVector WorldPos = GetActorTransform().TransformPosition(LocalPos);
+
+				FActorSpawnParameters SpawnParams;
+				SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+				ABlock* GhostBlock = GetWorld()->SpawnActor<ABlock>(GhostBlockClass, WorldPos, GetActorRotation(), SpawnParams);
+				if (GhostBlock)
+				{
+					GhostBlock->SetActorEnableCollision(false);
+					GhostBlock->SetBlockMaterial(MissingBlockGhostMaterial);
+					MissingGhostActors.Add(GhostBlock);
+				}
+			}
+		}
+	}
+
+	if (Duration > 0.0f)
+	{
+		GetWorld()->GetTimerManager().SetTimer(ClearHighlightsTimer, this, &APlayerBuildPad::ClearBuildHighlights, Duration, false);
 	}
 }
