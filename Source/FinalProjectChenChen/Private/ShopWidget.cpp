@@ -73,7 +73,7 @@ void UShopWidget::RefreshCatalog() {
 
 void UShopWidget::UpdateMoneyDisplay(int32 NewAmount) {
 	if (MoneyCollectedText) {
-		MoneyCollectedText->SetText(FText::Format(FText::FromString(TEXT("Money Collected: {0}")), FText::AsNumber(NewAmount)));
+		MoneyCollectedText->SetText(FText::Format(FText::FromString(TEXT("{0} Gems")), FText::AsNumber(NewAmount)));
 	}
 }
 

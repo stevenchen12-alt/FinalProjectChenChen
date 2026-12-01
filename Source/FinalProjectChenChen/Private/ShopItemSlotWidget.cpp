@@ -34,7 +34,7 @@ void UShopItemSlotWidget::SetupSlot(UShopComponent* ShopComp, UInventoryComponen
 	}
 
 	if (PriceText) {
-		PriceText->SetText(FText::Format(FText::FromString(TEXT("Price: {0}")), FText::AsNumber(Item.GetPrice())));
+		PriceText->SetText(FText::Format(FText::FromString(TEXT("Price: {0} Gems")), FText::AsNumber(Item.GetPrice())));
 	}
 
 	if (StockText) {
@@ -47,7 +47,7 @@ void UShopItemSlotWidget::SetupSlot(UShopComponent* ShopComp, UInventoryComponen
 		}
 
 		else {
-			StockText->SetText(FText::Format(FText::FromString(TEXT("Stock: {0}")), FText::AsNumber(Item.Stock)));
+			StockText->SetText(FText::Format(FText::FromString(TEXT("Stock: {0} Gems")), FText::AsNumber(Item.Stock)));
 		}
 	}
 
