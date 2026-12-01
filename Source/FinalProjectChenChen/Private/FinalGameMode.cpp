@@ -15,6 +15,7 @@
 #include "ShopComponent.h"
 #include "ShopWidget.h"
 #include "SubmitButton.h"
+#include "ShowcasePedestal.h"
 #include "InventoryComponent.h"
 
 AFinalGameMode::AFinalGameMode() {
@@ -95,7 +96,9 @@ void AFinalGameMode::BeginPlay() {
 
 	// Find PlayerBuildPad and randomly pick a template from the list of today's templates
 	BuildPad = Cast<APlayerBuildPad>(UGameplayStatics::GetActorOfClass(GetWorld(), APlayerBuildPad::StaticClass()));
-
+	ReferenceBoard = Cast<AReferenceBoard>(UGameplayStatics::GetActorOfClass(GetWorld(), AReferenceBoard::StaticClass()));
+	ShowcasePedestal = Cast<AShowcasePedestal>(UGameplayStatics::GetActorOfClass(GetWorld(), AShowcasePedestal::StaticClass()));
+	
 	if (BuildPad) {
 		if (DayTemplates.IsValidIndex(CurrentDayIndex)) {
 			TArray<TObjectPtr<UStructureTemplate>>& List = DayTemplates[CurrentDayIndex].Templates;
@@ -210,6 +213,10 @@ void AFinalGameMode::SubmitBuildResult(const FBuildEvaluationResult& Result) {
 					if (ASubmitButton* SubmitButton = Cast<ASubmitButton>(ButtonActor)) {
 						SubmitButton->ResetButton();
 					}
+				}
+				
+				if (ShowcasePedestal) {
+					ShowcasePedestal->BuildShowcaseStructure();
 				}
 			}
 

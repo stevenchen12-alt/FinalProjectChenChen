@@ -14,6 +14,8 @@ class UStructureTemplate;
 class UShopComponent;
 class UShopWidget;
 class UNotificationWidget;
+class AReferenceBoard;
+class AShowcasePedestal;
 
 // Wrapper for list of templates for each day
 USTRUCT(BlueprintType) 
@@ -148,7 +150,13 @@ private:
 
     UPROPERTY()
     TObjectPtr<UShopWidget> ActiveShopWidget;
+    
+    UPROPERTY()
+    TObjectPtr<AReferenceBoard> ReferenceBoard;
 
+    UPROPERTY()
+    TObjectPtr<AShowcasePedestal> ShowcasePedestal;
+    
     void HandleTimeExpired();
     int32 CalculateScore();
     int32 CalculateMoneyCollected();
