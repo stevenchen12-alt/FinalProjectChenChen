@@ -28,7 +28,7 @@ void UResultWidget::NativeConstruct() {
 	}
 }
 
-void UResultWidget::SetupResultScreen(bool bWon, int32 Score, int32 MoneyCollected, float Accuracy, FString& Message) {
+void UResultWidget::SetupResultScreen(bool bWon, int32 Score, int32 Difference, float AverageAccuracy, FString& Message) {
 	if (ResultTitleText) {
 		if (bWon) {
 			ResultTitleText->SetText(FText::FromString("You Win!"));
@@ -75,7 +75,7 @@ void UResultWidget::SetupResultScreen(bool bWon, int32 Score, int32 MoneyCollect
 		}
 
 		else {
-			ResultTitleText->SetText(FText::FromString("You Lost!"));
+			ResultTitleText->SetText(FText::FromString("Almost There!"));
 
 			// Only show RestartLevelButton
 			if (RestartGameButton) {
@@ -102,11 +102,11 @@ void UResultWidget::SetupResultScreen(bool bWon, int32 Score, int32 MoneyCollect
 	}
 
 	if (ResultText) {
-		Message += FString::Printf(TEXT("\n\nAccuracy: %.1f%%"), Accuracy);
+		Message += FString::Printf(TEXT("\n\nAverage Accuracy: %.1f%%"), AverageAccuracy);
 
 		Message += FString::Printf(TEXT("\nScore: %d"), Score);
 
-		Message += FString::Printf(TEXT("\nMoney Collected: %d"), MoneyCollected);
+		Message += FString::Printf(TEXT("\nYour Share: %d Gems"), Difference);
 
 		ResultText->SetText(FText::FromString(Message));
 	}

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "PlayerBuildPad.h"
+#include "FinalGameInstance.h"
 #include "FinalGameMode.generated.h"
 
 class UResultWidget;
@@ -36,7 +37,7 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
 
-    // Called directly from HUD's done button after evaluating PlayerBuildPad
+    // Called directly from done button after evaluating PlayerBuildPad
     UFUNCTION(BlueprintCallable, Category = "Score")
     void SubmitBuildResult(const FBuildEvaluationResult& Result);
 
@@ -66,12 +67,6 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Shop")
     void ToggleShop();
-
-    UFUNCTION(BlueprintCallable, Category = "Timer")
-    void PauseTimer();
-
-    UFUNCTION(BlueprintCallable, Category = "Timer")
-    void ResumeTimer();
 
 protected:
     // Index 0 = Day 1
@@ -109,10 +104,22 @@ protected:
     FString Message;
 
     UPROPERTY(BlueprintReadOnly, Category = "Rules")
+    int32 CurrentDayIndex = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Rules")
     int32 Score = 0;
 
     UPROPERTY(BlueprintReadOnly, Category = "Rules")
     int32 MoneyCollected = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Rules")
+    float AverageAccuracy = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Rules")
+    float TotalAccuracy = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Rules")
+    int32 NumBuildsCompleted = 0;
 
     // Stores evaluation reslt passed from HUD button
     UPROPERTY(BlueprintReadOnly, Category = "Scoring")
@@ -135,9 +142,12 @@ private:
     void HandleTimeExpired();
     int32 CalculateScore();
     int32 CalculateMoneyCollected();
+    float CalculateAverageAccuracy();
 
     void DebugWinLevel();
     void DebugLoseLevel();
     void DebugWinLevelLast();
     void DebugAddMoney();
+
+    UFinalGameInstance* GetFinalGameInstance();
 };

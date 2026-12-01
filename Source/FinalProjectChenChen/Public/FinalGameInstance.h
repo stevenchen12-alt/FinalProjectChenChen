@@ -54,6 +54,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Timer")
     void StopTimer();
 
+    UFUNCTION(BlueprintCallable, Category = "Rules")
+    int32 GetCurrentDayQuota();
+
     bool bFirstLoad = true;
     bool bStartTimer = false;
 };

@@ -78,7 +78,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Validation")
 	void NotifyBlockRemoved(ABlock* Block);
 
-	// Called from HUD's done button to get result and pass it to game mode
+	// Called from done button to get result and pass it to game mode
 	UFUNCTION(BlueprintPure, Category = "Validation")
 	FBuildEvaluationResult EvaluateBuild() const;
 

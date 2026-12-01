@@ -13,6 +13,7 @@
 #include "FinalCharacter.h"
 #include "ShopComponent.h"
 #include "ShopWidget.h"
+#include "SubmitButton.h"
 #include "InventoryComponent.h"
 
 
@@ -26,7 +27,7 @@ AFinalGameMode::AFinalGameMode() {
 void AFinalGameMode::BeginPlay() {
 	Super::BeginPlay();
 
-	UFinalGameInstance* FinalGameInstance = Cast<UFinalGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	UFinalGameInstance* FinalGameInstance = GetFinalGameInstance();
 
 	if (FinalGameInstance) {
 		if (FinalGameInstance->bFirstLoad) {
@@ -58,8 +59,6 @@ void AFinalGameMode::BeginPlay() {
 	Message = TEXT("");
 	Score = 0;
 	MoneyCollected = 0;
-
-	int32 CurrentDayIndex = 0;
 
 	if (FinalGameInstance) {
 		MoneyCollected = FinalGameInstance->MoneyCollected;
@@ -145,12 +144,57 @@ void AFinalGameMode::SubmitBuildResult(const FBuildEvaluationResult& Result) {
 
 	LastEvaluation = Result;
 
-	if (Result.Accuracy >= MinAccuracyThreshold && Result.NumCorrectBlocks > 0) {
-		EndGame(true);
+	int32 ScoreAdded = CalculateScore();
+	Score += ScoreAdded;
+
+	int32 MoneyAdded = CalculateMoneyCollected();
+	MoneyCollected += MoneyAdded;
+
+	AverageAccuracy = CalculateAverageAccuracy();
+
+	if (LastEvaluation.bIsPerfectMatch) {
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, FString::Printf(TEXT("100%% correct! +%d gems!"), MoneyAdded));
 	}
 
 	else {
-		EndGame(false);
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, FString::Printf(TEXT("%d/%d blocks correct! +%d gems!"), LastEvaluation.NumCorrectBlocks, LastEvaluation.TotalTargetBlocks, MoneyAdded));
+	}
+
+	if (BuildPad) {
+		BuildPad->ClearBuildPad();
+
+		if (DayTemplates.IsValidIndex(CurrentDayIndex)) {
+			TArray<TObjectPtr<UStructureTemplate>>& List = DayTemplates[CurrentDayIndex].Templates;
+
+			if (List.Num() > 0) {
+				int32 Index = FMath::RandRange(0, List.Num() - 1);
+				BuildPad->ActiveTemplate = List[Index];
+
+				TArray<AActor*> FoundBoards;
+
+				UGameplayStatics::GetAllActorsOfClass(GetWorld(), AReferenceBoard::StaticClass(), FoundBoards);
+
+				for (AActor* BoardActor : FoundBoards) {
+					if (AReferenceBoard* Board = Cast<AReferenceBoard>(BoardActor)) {
+						Board->UpdateDisplayedImage();
+					}
+				}
+
+				TArray<AActor*> FoundSubmitButtons;
+
+				UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASubmitButton::StaticClass(), FoundSubmitButtons);
+
+				for (AActor* ButtonActor : FoundSubmitButtons) {
+					if (ASubmitButton* SubmitButton = Cast<ASubmitButton>(ButtonActor)) {
+						SubmitButton->ResetButton();
+					}
+				}
+			}
+
+			else {
+				GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, FString::Printf(TEXT("AFinalGameMode: Template pool for Day %d is empty!"), CurrentDayIndex + 1));
+			}
+		}
 	}
 }
 
@@ -188,28 +232,29 @@ void AFinalGameMode::EndGame(bool bWon) {
 
 	bGameOver = true;
 
-	Score = CalculateScore();
-	MoneyCollected = CalculateMoneyCollected();
+	int32 Quota = 1000;
 
+	UFinalGameInstance* FinalGameInstance = GetFinalGameInstance();
+
+	if (FinalGameInstance) {
+		Quota = FinalGameInstance->GetCurrentDayQuota();
+	}
+
+	int32 Difference = FMath::Abs(MoneyCollected - Quota);
+	
 	if (bWon) {
-		if (LastEvaluation.bIsPerfectMatch) {
-			Message = TEXT("Perfect build! 100% correct!");
-		}
-
-		else {
-			Message = FString::Printf(TEXT("You completed the building! %d/%d blocks correct!"), LastEvaluation.NumCorrectBlocks, LastEvaluation.TotalTargetBlocks);
-		}
+		Message = FString::Printf(TEXT("You met your daily quota! +%d gems!"), Difference);
 	}
 
 	else if (Message.IsEmpty()) {
-		Message = FString::Printf(TEXT("You Lose! Only %d/%d blocks were correct!"), LastEvaluation.NumCorrectBlocks, LastEvaluation.TotalTargetBlocks);
+		Message = FString::Printf(TEXT("You only needed %d more gems to meet your daily quota!"), Difference);
 	}
 
 	if (ResultWidgetClass) {
 		UResultWidget* ResultWidget = CreateWidget<UResultWidget>(GetWorld(), ResultWidgetClass);
 
 		if (ResultWidget) {
-			ResultWidget->SetupResultScreen(bWon, Score, MoneyCollected, LastEvaluation.Accuracy, Message);
+			ResultWidget->SetupResultScreen(bWon, Score, Difference, AverageAccuracy, Message);
 
 			// Show the widget
 			ResultWidget->AddToViewport();
@@ -231,12 +276,17 @@ void AFinalGameMode::HandleTimeExpired() {
 
 	if (LevelSeconds <= 0)
 	{
-		if (BuildPad) {
-			LastEvaluation = BuildPad->EvaluateBuild();
-		}
+		UFinalGameInstance* FinalGameInstance = GetFinalGameInstance();
 
-		Message = TEXT("You ran out of time!");
-		EndGame(false);
+		if (FinalGameInstance) {
+			if (MoneyCollected >= FinalGameInstance->GetCurrentDayQuota()) {
+				EndGame(true);
+			}
+
+			else {
+				EndGame(false);
+			}
+		}
 	}
 }
 
@@ -263,19 +313,11 @@ void AFinalGameMode::HandleStartingNewPlayer_Implementation(APlayerController* N
 	}
 }
 
-void AFinalGameMode::PauseTimer() {
-
-}
-
-void AFinalGameMode::ResumeTimer() {
-
-}
-
 void AFinalGameMode::NextLevel() {
-	UFinalGameInstance* FinalGameInstance = Cast<UFinalGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	UFinalGameInstance* FinalGameInstance = GetFinalGameInstance();
 
 	if (FinalGameInstance) {
-		FinalGameInstance->SaveMoney(MoneyCollected);
+		FinalGameInstance->SaveMoney(FMath::Abs(FinalGameInstance->GetCurrentDayQuota() - MoneyCollected));
 
 		if (AFinalCharacter* Player = Cast<AFinalCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0))) {
 			if (UInventoryComponent* InventoryComponent = Player->FindComponentByClass<UInventoryComponent>()) {
@@ -311,7 +353,16 @@ int32 AFinalGameMode::CalculateScore() {
 }
 
 int32 AFinalGameMode::CalculateMoneyCollected() {
-	return FMath::RoundToInt(LastEvaluation.Accuracy * (Score / 100.0f));
+	int32 BuildScore = CalculateScore();
+
+	return FMath::RoundToInt(LastEvaluation.Accuracy * (BuildScore / 100.0f));
+}
+
+float AFinalGameMode::CalculateAverageAccuracy() {
+	TotalAccuracy += LastEvaluation.Accuracy;
+	NumBuildsCompleted++;
+
+	return TotalAccuracy / NumBuildsCompleted;
 }
 
 void AFinalGameMode::ToggleShop() {
@@ -354,4 +405,14 @@ void AFinalGameMode::ToggleShop() {
 
 void AFinalGameMode::DebugAddMoney() {
 	MoneyCollected += 1000;
+}
+
+UFinalGameInstance* AFinalGameMode::GetFinalGameInstance() {
+	UFinalGameInstance* FinalGameInstance = Cast<UFinalGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+
+	if (FinalGameInstance) {
+		return FinalGameInstance;
+	}
+
+	return nullptr;
 }

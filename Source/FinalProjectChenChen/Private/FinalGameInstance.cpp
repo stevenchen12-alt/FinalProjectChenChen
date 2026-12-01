@@ -30,3 +30,9 @@ void UFinalGameInstance::StartTimer() {
 void UFinalGameInstance::StopTimer() {
 	bStartTimer = false;
 }
+
+int32 UFinalGameInstance::GetCurrentDayQuota() {
+	TArray<int32> DayQuotas = { 1000, 1000, 1000, 1000, 1000, 1000 };
+
+	return DayQuotas[DayIndex];
+}
