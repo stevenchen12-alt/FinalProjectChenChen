@@ -271,14 +271,14 @@ void AFinalCharacter::BreakBlock(const FInputActionValue& Value)
 {
 	if (!FirstPersonCameraComponent) return;
 	
-	if (!InventoryComponent->IsBreakToolEquipped())
-	{
-		return;
-	}
-
 	if (ActivePickupStation)
 	{
 		ActivePickupStation->AttemptStopMinigame();
+		return;
+	}
+		
+	if (!InventoryComponent->IsBreakToolEquipped())
+	{
 		return;
 	}
 	
