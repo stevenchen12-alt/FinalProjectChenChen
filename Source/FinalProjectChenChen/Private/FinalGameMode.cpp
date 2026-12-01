@@ -199,7 +199,6 @@ void AFinalGameMode::EndGame(bool bWon) {
 		else {
 			Message = FString::Printf(TEXT("You completed the building! %d/%d blocks correct!"), LastEvaluation.NumCorrectBlocks, LastEvaluation.TotalTargetBlocks);
 		}
-		
 	}
 
 	else if (Message.IsEmpty()) {
@@ -254,6 +253,9 @@ void AFinalGameMode::HandleStartingNewPlayer_Implementation(APlayerController* N
 
 			// Bind 'c' to DebugWinLevelLast() through the player's input component
 			IC->BindKey(EKeys::C, IE_Pressed, this, &AFinalGameMode::DebugWinLevelLast);
+
+			// Bind 'm' to DebugAddMoney() through the player's input component
+			IC->BindKey(EKeys::P, IE_Pressed, this, &AFinalGameMode::DebugAddMoney);
 
 			// Bind 'p' to ToggleShop() through the player's input component
 			IC->BindKey(EKeys::P, IE_Pressed, this, &AFinalGameMode::ToggleShop);
@@ -348,5 +350,8 @@ void AFinalGameMode::ToggleShop() {
 			}
 		}
 	}
-	
+}
+
+void AFinalGameMode::DebugAddMoney() {
+	MoneyCollected += 1000;
 }

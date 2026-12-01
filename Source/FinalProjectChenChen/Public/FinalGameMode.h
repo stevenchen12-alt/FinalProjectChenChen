@@ -139,4 +139,5 @@ private:
     void DebugWinLevel();
     void DebugLoseLevel();
     void DebugWinLevelLast();
+    void DebugAddMoney();
 };
