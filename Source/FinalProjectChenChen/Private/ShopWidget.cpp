@@ -64,7 +64,6 @@ void UShopWidget::RefreshCatalog() {
 			if (UWrapBoxSlot* BoxSlot = Cast<UWrapBoxSlot>(ItemsContainer->AddChild(SlotWidget))) {
 				BoxSlot->SetHorizontalAlignment(HAlign_Center);
 				BoxSlot->SetVerticalAlignment(VAlign_Center);
-				//BoxSlot->SetPadding(FMargin(0.0f, 10.0f));
 			}
 
 			SlotWidget->SetupSlot(ShopComponent, InventoryComponent, i, ShopComponent->Catalog[i]);
