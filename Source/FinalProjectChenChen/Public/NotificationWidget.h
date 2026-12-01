@@ -6,12 +6,21 @@
 #include "Blueprint/UserWidget.h"
 #include "NotificationWidget.generated.h"
 
-/**
- * 
- */
+class UTextBlock;
+
 UCLASS()
 class FINALPROJECTCHENCHEN_API UNotificationWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	UFUNCTION(BlueprintCallable, Category = "UI")
+	void DisplayMessage(const FText& Message, float Duration = 3.0f);
+
+protected:
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> MessageText;
+
+private:
+	FTimerHandle AutoHideTimerHandle;
 };
