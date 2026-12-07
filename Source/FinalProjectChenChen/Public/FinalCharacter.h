@@ -174,7 +174,27 @@ public:
 	
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float AirControl = 0.2f;
+
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float WalkSpeed = 600.0f;
 	
+	// For activating powerups
+	UFUNCTION(BlueprintCallable, Category = "Powerups")
+	void StartRunPowerup();
+
+	UFUNCTION(BlueprintCallable, Category = "Powerups")
+	void StopRunPowerup();
+
+	UFUNCTION(BlueprintCallable, Category = "Powerups")
+	void StartJumpPowerup();
+
+	UFUNCTION(BlueprintCallable, Category = "Powerups")
+	void StopJumpPowerup();
 	
-	
+private:
+	FTimerHandle RunPowerupTimerHandle;
+	FTimerHandle JumpPowerupTimerHandle;
+
+	bool bIsRunPowerupActive = false;
+	bool bIsJumpPowerupActive = false;
 };

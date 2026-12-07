@@ -71,6 +71,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Shop")
     void ToggleShop();
 
+    UFUNCTION(BlueprintCallable, Category = "Notifications")
+    void ShowPlayerMessage(const FText& NotificationMessage, float Duration = 3.0f);
+
 protected:
     // Index 0 = Day 1
     // Index 1 = Day 2
@@ -136,9 +139,6 @@ protected:
 
     UPROPERTY()
     TObjectPtr<UNotificationWidget> ActiveNotificationWidget;
-
-    UFUNCTION(BlueprintCallable, Category = "Notifications")
-    void ShowPlayerMessage(const FText& NotificationMessage, float Duration = 3.0f);
     
 private:
     bool bStartTimer = false;

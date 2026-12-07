@@ -3,6 +3,8 @@
 #include "InventoryComponent.h"
 #include "ShopItemData.h"
 #include "FinalGameInstance.h"
+#include "FinalGameMode.h"
+#include "Kismet/GameplayStatics.h"
 
 UInventoryComponent::UInventoryComponent()
 {
@@ -139,7 +141,10 @@ void UInventoryComponent::AddPurchasedItem(UShopItemData* Item, int32 Quantity) 
 	CurrentQuantity += Quantity;
 
 	FString Message = FString::Printf(TEXT("Added to Inventory: %s | Total Owned: %d"), *Item->DisplayName.ToString(), CurrentQuantity);
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, Message);
+	
+	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
+		GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
+	}
 
 	OnPurchasedItemAdded.Broadcast(Item, CurrentQuantity);
 }
@@ -150,4 +155,31 @@ int32 UInventoryComponent::GetPurchasedItemQuantity(UShopItemData* Item) const {
 	}
 
 	return 0;
+}
+
+// If there are available number of items to use, decrement the item quantity and return true. Else, return false.
+bool UInventoryComponent::UsePowerup(UShopItemData* Item) {
+	if (!Item) {
+		return false;
+	}
+
+	int32& CurrentQuantity = PurchasedItems.FindOrAdd(Item);
+
+	if (CurrentQuantity <= 0) {
+		CurrentQuantity = 0;
+		
+		return false;
+	}
+
+	CurrentQuantity--;
+
+	FString Message = FString::Printf(TEXT("%s Used| %d Left"), *Item->DisplayName.ToString(), CurrentQuantity);
+
+	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
+		GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
+	}
+
+	OnPurchasedItemAdded.Broadcast(Item, CurrentQuantity);
+
+	return true;
 }

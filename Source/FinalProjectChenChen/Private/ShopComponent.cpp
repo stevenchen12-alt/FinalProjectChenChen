@@ -85,3 +85,13 @@ bool UShopComponent::TryPurchaseItem(UInventoryComponent* BuyerInventory, int32 
 
 	return false;
 }
+
+FShopItem* UShopComponent::GetItemByName(const FText& ItemName) {
+	for (FShopItem& ShopItem : Catalog) {
+		if (ShopItem.Item && ShopItem.Item->DisplayName.EqualToCaseIgnored(ItemName)) {
+			return &ShopItem;
+		}
+	}
+
+	return nullptr;
+}

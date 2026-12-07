@@ -100,6 +100,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Shop Inventory") 
 	int32 GetPurchasedItemQuantity(UShopItemData* Item) const;
 
+	// If the number of items is more than 1, decrement item quantity from inventory and return successful. 
+	UFUNCTION(BlueprintCallable, Category = "Shop Inventory")
+	bool UsePowerup(UShopItemData* Item);
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;

@@ -338,6 +338,14 @@ void AFinalGameMode::HandleStartingNewPlayer_Implementation(APlayerController* N
 
 			// Bind 'p' to ToggleShop() through the player's input component
 			IC->BindKey(EKeys::P, IE_Pressed, this, &AFinalGameMode::ToggleShop);
+
+			if (AFinalCharacter* FinalCharacter = Cast<AFinalCharacter>(NewPlayer->GetCharacter())) {
+				// Bind 'r' to StartRunPowerup() through the player's input component
+				IC->BindKey(EKeys::R, IE_Pressed, FinalCharacter, &AFinalCharacter::StartRunPowerup);
+
+				// Bind 'j' to StartJumpPowerup() through the player's input component
+				IC->BindKey(EKeys::J, IE_Pressed, FinalCharacter, &AFinalCharacter::StartJumpPowerup);
+			}
 		}
 	}
 }

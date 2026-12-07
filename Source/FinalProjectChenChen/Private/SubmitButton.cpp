@@ -1,5 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
+// SubmitButton.cpp
 
 #include "SubmitButton.h"
 #include "FinalGameMode.h"

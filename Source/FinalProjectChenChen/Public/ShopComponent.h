@@ -49,6 +49,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Shop")
 	bool TryPurchaseItem(UInventoryComponent* BuyerInventory, int32 ListingIndex, int32 Quantity = 1);
 
+	FShopItem* GetItemByName(const FText& ItemName);
+
 private:
 	AFinalGameMode* GetFinalGameMode() const;
 };
