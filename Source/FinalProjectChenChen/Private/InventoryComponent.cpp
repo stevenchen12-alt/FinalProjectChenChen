@@ -92,10 +92,23 @@ bool UInventoryComponent::AddBlockByType(EBlockType BrokenType)
 		{
 			if (SlotData.Count >= SlotData.Capacity)
 			{
+				FString Message = FString::Printf(TEXT("Limit for %s reached!"), *SlotData.DisplayName.ToString());
+
+				if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
+					GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
+				}
+
 				return false;
 			}
 
 			SlotData.Count++;
+
+			FString Message = FString::Printf(TEXT("Received %s | Total Owned: %d"), *SlotData.DisplayName.ToString(), SlotData.Count);
+
+			if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
+				GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
+			}
+
 			return true;
 		}
 	}
@@ -112,6 +125,13 @@ bool UInventoryComponent::ConsumeEquipped()
 
 	SlotData->Count--;
 	OnSlotChanged.Broadcast(EquippedSlot, *SlotData);
+
+	FString Message = FString::Printf(TEXT("Consumed %s | Total Owned: %d"), *SlotData->DisplayName.ToString(), SlotData->Count);
+
+	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
+		GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
+	}
+
 	return true;
 }
 
