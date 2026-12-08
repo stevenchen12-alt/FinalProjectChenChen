@@ -48,5 +48,5 @@ protected:
 
 private:
 	int32 ScreenIndex = 0;
-	int32 TotalScreens = 4;
+	int32 TotalScreens = 7;
 };
