@@ -382,6 +382,12 @@ void AFinalCharacter::StopRunPowerup() {
 		Movement->MaxWalkSpeed = WalkSpeed;
 		bIsRunPowerupActive = false;
 	}
+
+	FString Message = FString::Printf(TEXT("Increase Speed Powerup Finished!"));
+
+	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
+		GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
+	}
 }
 
 void AFinalCharacter::StartJumpPowerup() {
@@ -423,5 +429,11 @@ void AFinalCharacter::StopJumpPowerup() {
 	if (UCharacterMovementComponent* Movement = GetCharacterMovement()) {
 		Movement->JumpZVelocity = JumpZVelocity;
 		bIsJumpPowerupActive = false;
+	}
+
+	FString Message = FString::Printf(TEXT("Increase Jump Powerup Finished!"));
+
+	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
+		GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
 	}
 }
