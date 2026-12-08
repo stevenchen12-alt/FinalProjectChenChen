@@ -140,7 +140,7 @@ void UInventoryComponent::AddPurchasedItem(UShopItemData* Item, int32 Quantity) 
 	int32& CurrentQuantity = PurchasedItems.FindOrAdd(Item);
 	CurrentQuantity += Quantity;
 
-	FString Message = FString::Printf(TEXT("Added to Inventory: %s | Total Owned: %d"), *Item->DisplayName.ToString(), CurrentQuantity);
+	FString Message = FString::Printf(TEXT("Bought: %s | Total Owned: %d"), *Item->DisplayName.ToString(), CurrentQuantity);
 	
 	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
 		GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
@@ -173,7 +173,7 @@ bool UInventoryComponent::UsePowerup(UShopItemData* Item) {
 
 	CurrentQuantity--;
 
-	FString Message = FString::Printf(TEXT("%s Used| %d Left"), *Item->DisplayName.ToString(), CurrentQuantity);
+	FString Message = FString::Printf(TEXT("Consumed: %s | Remaining: %d"), *Item->DisplayName.ToString(), CurrentQuantity);
 
 	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
 		GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);

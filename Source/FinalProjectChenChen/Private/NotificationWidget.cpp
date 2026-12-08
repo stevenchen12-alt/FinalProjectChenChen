@@ -5,8 +5,12 @@
 #include "TimerManager.h"
 
 void UNotificationWidget::DisplayMessage(const FText& NotificationMessage, float Duration) {
+	FString Str = NotificationMessage.ToString();
+	
+	Str = Str.Replace(TEXT("|"), TEXT("|\n"));
+
 	if (MessageText) {
-		MessageText->SetText(NotificationMessage);
+		MessageText->SetText(FText::FromString(Str));
 	}
 
 	if (!IsInViewport()) {
