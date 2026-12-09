@@ -25,6 +25,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Shop UI")
 	void CloseShop();
 
+	UFUNCTION()
+	void UpdateShop(int32 NewAmount = -1);
+
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;

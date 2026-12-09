@@ -95,3 +95,11 @@ void UShopWidget::CloseShop() {
 
 	RemoveFromParent();
 }
+
+void UShopWidget::UpdateShop(int NewAmount) {
+	if (NewAmount >= 0) {
+		UpdateMoneyDisplay(NewAmount);
+	}
+
+	RefreshCatalog();
+}

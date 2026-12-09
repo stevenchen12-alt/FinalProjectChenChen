@@ -442,6 +442,10 @@ void AFinalGameMode::ToggleShop() {
 
 void AFinalGameMode::DebugAddMoney() {
 	MoneyCollected += 1000;
+
+	if (ActiveShopWidget) {
+		ActiveShopWidget->UpdateShop(MoneyCollected);
+	}
 }
 
 UFinalGameInstance* AFinalGameMode::GetFinalGameInstance() {
