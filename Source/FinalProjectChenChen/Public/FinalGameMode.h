@@ -74,6 +74,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Notifications")
     void ShowPlayerMessage(const FText& NotificationMessage, float Duration = 3.0f);
 
+    UFUNCTION(BlueprintCallable, Category = "Timer")
+    bool PauseTimer();
+
+    UFUNCTION(BlueprintCallable, Category = "Timer")
+    bool ResumeTimer();
+
 protected:
     // Index 0 = Day 1
     // Index 1 = Day 2
@@ -161,6 +167,8 @@ private:
     int32 CalculateScore();
     int32 CalculateMoneyCollected();
     float CalculateAverageAccuracy();
+
+    void OpenSettingsWidget();
 
     void DebugWinLevel();
     void DebugLoseLevel();

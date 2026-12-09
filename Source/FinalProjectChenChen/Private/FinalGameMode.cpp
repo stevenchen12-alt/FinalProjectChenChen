@@ -32,8 +32,6 @@ void AFinalGameMode::BeginPlay() {
 
 	if (FinalGameInstance) {
 		if (FinalGameInstance->bFirstLoad) {
-			FinalGameInstance->bFirstLoad = false;
-
 			if (SettingsWidgetClass) {
 				USettingsWidget* SettingsWidget = CreateWidget<USettingsWidget>(GetWorld(), SettingsWidgetClass);
 
@@ -51,6 +49,8 @@ void AFinalGameMode::BeginPlay() {
 					}
 				}
 			}
+
+			FinalGameInstance->bFirstLoad = false;
 		}
 
 		bStartTimer = FinalGameInstance->bStartTimer;
@@ -319,11 +319,40 @@ void AFinalGameMode::HandleTimeExpired() {
 	}
 }
 
+bool AFinalGameMode::PauseTimer() {
+	if (UWorld* World = GetWorld()) {
+		FTimerManager& TimerManager = World->GetTimerManager();
+
+		if (TimerManager.IsTimerActive(LevelTimer)) {
+			TimerManager.PauseTimer(LevelTimer);
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool AFinalGameMode::ResumeTimer() {
+	if (UWorld* World = GetWorld()) {
+		FTimerManager& TimerManager = World->GetTimerManager();
+
+		if (TimerManager.IsTimerPaused(LevelTimer)) {
+			TimerManager.UnPauseTimer(LevelTimer);
+		}
+	}
+
+	return false;
+}
+
 void AFinalGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) {
 	Super::HandleStartingNewPlayer_Implementation(NewPlayer);
 
 	if (NewPlayer) {
 		if (UInputComponent* IC = NewPlayer->InputComponent) {
+			// Bind 'h' to OpenSettingsWidget() through the player's input component
+			IC->BindKey(EKeys::H, IE_Pressed, this, &AFinalGameMode::OpenSettingsWidget);
+
 			// Bind 'z' to DebugWinLevel() through the player's input component
 			IC->BindKey(EKeys::Z, IE_Pressed, this, &AFinalGameMode::DebugWinLevel);
 
@@ -359,6 +388,28 @@ void AFinalGameMode::NextLevel() {
 		if (AFinalCharacter* Player = Cast<AFinalCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0))) {
 			if (UInventoryComponent* InventoryComponent = Player->FindComponentByClass<UInventoryComponent>()) {
 				FinalGameInstance->SavePowerups(InventoryComponent->PurchasedItems);
+			}
+		}
+	}
+}
+
+void AFinalGameMode::OpenSettingsWidget() {
+	PauseTimer();
+
+	if (SettingsWidgetClass) {
+		USettingsWidget* SettingsWidget = CreateWidget<USettingsWidget>(GetWorld(), SettingsWidgetClass);
+
+		if (SettingsWidget) {
+			// Show the widget
+			SettingsWidget->AddToViewport();
+
+			if (APlayerController* PC = GetWorld()->GetFirstPlayerController()) {
+				PC->SetShowMouseCursor(true);
+
+				// Swap input mode to UI only to be able to click on the widget
+				FInputModeUIOnly InputMode;
+				InputMode.SetWidgetToFocus(SettingsWidget->TakeWidget());
+				PC->SetInputMode(InputMode);
 			}
 		}
 	}

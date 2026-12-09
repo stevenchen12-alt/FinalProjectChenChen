@@ -49,4 +49,8 @@ protected:
 private:
 	int32 ScreenIndex = 0;
 	int32 TotalScreens = 7;
+
+	bool bIsFirstLoad = 0;
+
+	void CloseSettingsWidget();
 };
