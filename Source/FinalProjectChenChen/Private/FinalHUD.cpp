@@ -73,3 +73,21 @@ void AFinalHUD::ShowHUD()
 		FinalHUDWidget->AddToViewport();
 	}
 }
+
+bool AFinalHUD::IsRunPowerupActive() const
+{
+	if (const AFinalCharacter* Character = Cast<AFinalCharacter>(GetOwningPawn()))
+	{
+		return Character->IsRunPowerupActive();
+	}
+	return false;
+}
+
+bool AFinalHUD::IsJumpPowerupActive() const
+{
+	if (const AFinalCharacter* Character = Cast<AFinalCharacter>(GetOwningPawn()))
+	{
+		return Character->IsJumpPowerupActive();
+	}
+	return false;
+}

@@ -342,36 +342,34 @@ void AFinalCharacter::OnScrollSlot(const FInputActionValue& Value)
 }
 
 // For activating powerups
-void AFinalCharacter::StartRunPowerup() {
-	if (bIsRunPowerupActive) {
+void AFinalCharacter::StartRunPowerup()
+{
+	if (bIsRunPowerupActive)
+	{
+		if (GetWorld())
+		{
+			GetWorld()->GetTimerManager().ClearTimer(RunPowerupTimerHandle);
+		}
+		StopRunPowerup();
 		return;
 	}
 
-	if (!InventoryComponent) {
+	if (!InventoryComponent || !SpeedPowerupData)
+	{
 		return;
 	}
 
-	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
-		UShopComponent* ShopComponent = GameMode->ShopComponent;
+	if (InventoryComponent->UsePowerup(SpeedPowerupData))
+	{
+		if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+		{
+			Movement->MaxWalkSpeed = WalkSpeed * 2.0f;
+			bIsRunPowerupActive = true;
 
-		if (ShopComponent) {
-			FShopItem* ShopItem = ShopComponent->GetItemByName(FText::FromString(TEXT("Increase Speed")));
-
-			if (!ShopItem) {
-				return;
-			}
-
-			if (InventoryComponent->UsePowerup(ShopItem->Item)) {
-				if (UCharacterMovementComponent* Movement = GetCharacterMovement()) {
-					Movement->MaxWalkSpeed = WalkSpeed * 2.0f;
-					bIsRunPowerupActive = true;
-
-					if (GetWorld()) {
-						float Duration = 30.0f;
-
-						GetWorld()->GetTimerManager().SetTimer(RunPowerupTimerHandle, this, &AFinalCharacter::StopRunPowerup, Duration, false);
-					}
-				}
+			if (GetWorld())
+			{
+				GetWorld()->GetTimerManager().SetTimer(
+					RunPowerupTimerHandle, this, &AFinalCharacter::StopRunPowerup, 30.0f, false);
 			}
 		}
 	}
@@ -390,36 +388,34 @@ void AFinalCharacter::StopRunPowerup() {
 	}
 }
 
-void AFinalCharacter::StartJumpPowerup() {
-	if (bIsJumpPowerupActive) {
+void AFinalCharacter::StartJumpPowerup()
+{
+	if (bIsJumpPowerupActive)
+	{
+		if (GetWorld())
+		{
+			GetWorld()->GetTimerManager().ClearTimer(JumpPowerupTimerHandle);
+		}
+		StopJumpPowerup();
 		return;
 	}
 
-	if (!InventoryComponent) {
+	if (!InventoryComponent || !JumpPowerupData)
+	{
 		return;
 	}
 
-	if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
-		UShopComponent* ShopComponent = GameMode->ShopComponent;
+	if (InventoryComponent->UsePowerup(JumpPowerupData))
+	{
+		if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+		{
+			Movement->JumpZVelocity = JumpZVelocity * FMath::Sqrt(2.0f);
+			bIsJumpPowerupActive = true;
 
-		if (ShopComponent) {
-			FShopItem* ShopItem = ShopComponent->GetItemByName(FText::FromString(TEXT("Increase Jump Height")));
-
-			if (!ShopItem) {
-				return;
-			}
-
-			if (InventoryComponent->UsePowerup(ShopItem->Item)) {
-				if (UCharacterMovementComponent* Movement = GetCharacterMovement()) {
-					Movement->JumpZVelocity = JumpZVelocity * FMath::Sqrt(2.0f);
-					bIsJumpPowerupActive = true;
-
-					if (GetWorld()) {
-						float Duration = 30.0f;
-
-						GetWorld()->GetTimerManager().SetTimer(JumpPowerupTimerHandle, this, &AFinalCharacter::StopJumpPowerup, Duration, false);
-					}
-				}
+			if (GetWorld())
+			{
+				GetWorld()->GetTimerManager().SetTimer(
+					JumpPowerupTimerHandle, this, &AFinalCharacter::StopJumpPowerup, 30.0f, false);
 			}
 		}
 	}

@@ -191,6 +191,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Powerups")
 	void StopJumpPowerup();
 	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Powerups")
+	TObjectPtr<class UShopItemData> SpeedPowerupData;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Powerups")
+	TObjectPtr<class UShopItemData> JumpPowerupData;
+
+	UFUNCTION(BlueprintPure, Category = "Powerups")
+	bool IsRunPowerupActive() const { return bIsRunPowerupActive; }
+
+	UFUNCTION(BlueprintPure, Category = "Powerups")
+	bool IsJumpPowerupActive() const { return bIsJumpPowerupActive; }
 private:
 	FTimerHandle RunPowerupTimerHandle;
 	FTimerHandle JumpPowerupTimerHandle;

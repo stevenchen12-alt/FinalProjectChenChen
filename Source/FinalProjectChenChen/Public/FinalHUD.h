@@ -37,6 +37,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HUD Data")
 	int32 GetMoney() const;
 	
+	UFUNCTION(BlueprintPure, Category = "HUD Data")
+	bool IsRunPowerupActive() const;
+
+	UFUNCTION(BlueprintPure, Category = "HUD Data")
+	bool IsJumpPowerupActive() const;
+	
 	void ShowHUD();
 }
 ;
