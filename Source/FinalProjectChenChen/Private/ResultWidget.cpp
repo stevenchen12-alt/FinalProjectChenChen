@@ -106,7 +106,7 @@ void UResultWidget::SetupResultScreen(bool bWon, int32 Score, int32 Difference, 
 
 		Message += FString::Printf(TEXT("\nScore: %d"), Score);
 
-		Message += FString::Printf(TEXT("\nYour Share: %d Gems"), Difference);
+		Message += FString::Printf(TEXT("\nEarned: %d Gems"), Difference);
 
 		ResultText->SetText(FText::FromString(Message));
 	}

@@ -69,26 +69,32 @@ void AFinalGameMode::BeginPlay() {
 
 		if (CurrentMapName.Contains(TEXT("Day1Map"))) {
 			CurrentDayIndex = 0;
+			LevelSeconds = 300.0f;
 		}
 
 		else if (CurrentMapName.Contains(TEXT("Day2Map"))) {
 			CurrentDayIndex = 1;
+			LevelSeconds = 300.0f;
 		}
 
 		else if (CurrentMapName.Contains(TEXT("Day3Map"))) {
 			CurrentDayIndex = 2;
+			LevelSeconds = 360.0f;
 		}
 
 		else if (CurrentMapName.Contains(TEXT("Day4Map"))) {
 			CurrentDayIndex = 3;
+			LevelSeconds = 360.0f;
 		}
 
 		else if (CurrentMapName.Contains(TEXT("Day5Map"))) {
 			CurrentDayIndex = 4;
+			LevelSeconds = 420.0f;
 		}
 
 		else if (CurrentMapName.Contains(TEXT("Day6Map"))) {
 			CurrentDayIndex = 5;
+			LevelSeconds = 420.0f;
 		}
 
 		FinalGameInstance->SetDayIndex(CurrentDayIndex);
@@ -443,7 +449,7 @@ int32 AFinalGameMode::CalculateScore() {
 int32 AFinalGameMode::CalculateMoneyCollected() {
 	int32 BuildScore = CalculateScore();
 
-	return FMath::RoundToInt(LastEvaluation.Accuracy * (BuildScore / 100.0f));
+	return FMath::RoundToInt((LastEvaluation.Accuracy * (BuildScore / 100.0f)) / 10.0);
 }
 
 float AFinalGameMode::CalculateAverageAccuracy() {
