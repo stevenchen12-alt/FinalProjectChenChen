@@ -103,7 +103,13 @@ public:
 	// If the number of items is more than 1, decrement item quantity from inventory and return successful. 
 	UFUNCTION(BlueprintCallable, Category = "Shop Inventory")
 	bool UsePowerup(UShopItemData* Item);
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Shop Inventory")
+	TObjectPtr<UShopItemData> MinigameBonusItemData;
 
+	UFUNCTION(BlueprintPure, Category = "Shop Inventory")
+	int32 GetMinigameBonusBlocks() const;
+	
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;

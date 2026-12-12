@@ -38,16 +38,19 @@ void UShopItemSlotWidget::SetupSlot(UShopComponent* ShopComp, UInventoryComponen
 	}
 
 	if (StockText) {
-		if (Item.Stock == -1) {
+		int32 EffectiveStock = Item.Stock;
+		if (InventoryComponent && InventoryComponent->MinigameBonusItemData && Item.Item == InventoryComponent->MinigameBonusItemData && EffectiveStock > 0) {
+			EffectiveStock = FMath::Max(0, 2 - InventoryComponent->GetPurchasedItemQuantity(Item.Item));
+		}
+
+		if (EffectiveStock == -1) {
 			StockText->SetText(FText::FromString(TEXT("Stock: Unlimited")));
 		}
-
-		else if (Item.Stock == -1) {
+		else if (EffectiveStock == 0) {
 			StockText->SetText(FText::FromString(TEXT("Sold out")));
 		}
-
 		else {
-			StockText->SetText(FText::Format(FText::FromString(TEXT("Stock: {0} Gems")), FText::AsNumber(Item.Stock)));
+			StockText->SetText(FText::Format(FText::FromString(TEXT("Stock: {0}")), FText::AsNumber(EffectiveStock)));
 		}
 	}
 

@@ -44,7 +44,7 @@ void UPickupStationMinigame::NativeTick(const FGeometry& MyGeometry, float InDel
 	}
 }
 
-int32 UPickupStationMinigame::EvaluateClick()
+int32 UPickupStationMinigame::EvaluateClick(int32 BonusBlocks)
 {
 	if (bIsFrozen)
 	{
@@ -56,11 +56,11 @@ int32 UPickupStationMinigame::EvaluateClick()
 
 	if (DistanceFromCenter <= GreenHalfWidth)
 	{
-		AwardedBlocks = 3;
+		AwardedBlocks = 4 + BonusBlocks;
 	}
 	else if (DistanceFromCenter <= LightGreenHalfWidth)
 	{
-		AwardedBlocks = 1;
+		AwardedBlocks = 2 + BonusBlocks;
 	}
 	else
 	{

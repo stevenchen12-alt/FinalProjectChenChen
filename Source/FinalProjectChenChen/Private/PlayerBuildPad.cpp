@@ -350,3 +350,47 @@ void APlayerBuildPad::HighlightBuildErrors(float Duration)
 		GetWorld()->GetTimerManager().SetTimer(ClearHighlightsTimer, this, &APlayerBuildPad::ClearBuildHighlights, Duration, false);
 	}
 }
+
+void APlayerBuildPad::BuildTemplateOnPad()
+{
+	if (!ActiveTemplate || !GetWorld())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("APlayerBuildPad: Assign ActiveTemplate before building!"));
+		return;
+	}
+
+	if (ActiveTemplate->Layout.IsEmpty())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("APlayerBuildPad: ActiveTemplate layout is empty!"));
+		return;
+	}
+
+	// Clear any existing blocks currently sitting on the pad first
+	ClearBuildPad();
+
+	const float GridSize = ActiveTemplate->GridSize;
+	TSubclassOf<ABlock> SpawnClass = GhostBlockClass ? GhostBlockClass : TSubclassOf<ABlock>(ABlock::StaticClass());
+
+	for (const TPair<FIntVector, TObjectPtr<UMaterialInterface>>& Entry : ActiveTemplate->Layout)
+	{
+		const FIntVector& GridCoord = Entry.Key;
+		UMaterialInterface* BlockMat = Entry.Value;
+
+		const FVector LocalPos(GridCoord.X * GridSize, GridCoord.Y * GridSize, GridCoord.Z * GridSize);
+		const FVector WorldPos = GetActorTransform().TransformPosition(LocalPos);
+
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		ABlock* NewBlock = GetWorld()->SpawnActor<ABlock>(SpawnClass, WorldPos, GetActorRotation(), SpawnParams);
+		if (NewBlock)
+		{
+			NewBlock->Tags.Add(FName("PlacedBlock"));
+
+			if (BlockMat)
+			{
+				NewBlock->SetBlockMaterial(BlockMat);
+			}
+		}
+	}
+}

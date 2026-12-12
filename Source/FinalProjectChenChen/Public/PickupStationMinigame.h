@@ -11,7 +11,7 @@ class FINALPROJECTCHENCHEN_API UPickupStationMinigame : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Minigame")
-	int32 EvaluateClick();
+	int32 EvaluateClick(int32 BonusBlocks = 0);
 
 	UFUNCTION(BlueprintPure, Category = "Minigame")
 	float GetPointerAlpha() const { return PointerAlpha; }
@@ -45,6 +45,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Minigame Tuning", meta = (ClampMin = "0.05", ClampMax = "0.5"))
 	float LightGreenHalfWidth = 0.125f;
 
+	
 private:
 	void UnfreezePointer();
 

@@ -82,7 +82,11 @@ void APickupStation::AttemptStopMinigame()
 		return;
 	}
 
-	const int32 BlocksToAward = ActiveWidget->EvaluateClick();
+	const int32 BonusBlocks = OverlappingPlayer->InventoryComponent
+		? OverlappingPlayer->InventoryComponent->GetMinigameBonusBlocks()
+		: 0;
+
+	const int32 BlocksToAward = ActiveWidget->EvaluateClick(BonusBlocks);
 
 	if (BlocksToAward > 0 && OverlappingPlayer->InventoryComponent)
 	{

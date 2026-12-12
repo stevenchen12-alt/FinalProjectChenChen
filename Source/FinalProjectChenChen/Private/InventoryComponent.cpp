@@ -203,3 +203,11 @@ bool UInventoryComponent::UsePowerup(UShopItemData* Item) {
 
 	return true;
 }
+
+int32 UInventoryComponent::GetMinigameBonusBlocks() const {
+	if (!MinigameBonusItemData) {
+		return 0;
+	}
+
+	return FMath::Clamp(GetPurchasedItemQuantity(MinigameBonusItemData), 0, 2);
+}

@@ -44,6 +44,12 @@ bool UShopComponent::CanPurchaseItem(const UInventoryComponent* BuyerInventory, 
 	if (Item.Stock != -1 && Item.Stock < Quantity) {
 		return false;
 	}
+	
+	if (BuyerInventory->MinigameBonusItemData && Item.Item == BuyerInventory->MinigameBonusItemData) {
+		if (BuyerInventory->GetPurchasedItemQuantity(Item.Item) >= 2) {
+			return false;
+		}
+	}
 
 	const AFinalGameMode* GameMode = GetFinalGameMode();
 

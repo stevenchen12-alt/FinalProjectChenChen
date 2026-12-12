@@ -99,7 +99,11 @@ public:
 	FIntVector WorldToGrid(const FVector& WorldLocation) const;
 	
 	UFUNCTION(CallInEditor, Category = "Validation")
-	void BakeBlocksOnPadToTemplate();
+    void BakeBlocksOnPadToTemplate();
+    
+    // Spawns blocks from ActiveTemplate onto the pad in the editor so you can inspect or edit them
+    UFUNCTION(CallInEditor, Category = "Validation")
+    void BuildTemplateOnPad();
 	
 	// Material applied as an overlay on placed blocks with the wrong material or wrong position
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Validation|Highlight")
@@ -119,7 +123,7 @@ public:
 
 	// Removes all red overlays and missing-block ghosts
 	UFUNCTION(BlueprintCallable, Category = "Validation|Highlight")
-	void ClearBuildHighlights();
+	void ClearBuildHighlights();	
 
 private:
 	// Tracks the player's current blocks
