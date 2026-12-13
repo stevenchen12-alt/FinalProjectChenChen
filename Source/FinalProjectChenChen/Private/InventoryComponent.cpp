@@ -90,9 +90,18 @@ bool UInventoryComponent::AddBlockByType(EBlockType BrokenType)
 		FBlockSlotData& SlotData = Pair.Value;
 		if (!SlotData.bIsBreakTool && SlotData.BlockType == BrokenType)
 		{
+			FString BlockName = *SlotData.DisplayName.ToString();
+			FString Message;
+
 			if (SlotData.Count >= SlotData.Capacity)
 			{
-				FString Message = FString::Printf(TEXT("Limit for %s reached!"), *SlotData.DisplayName.ToString());
+				if (BlockName.IsEmpty()) {
+					Message = TEXT("Limit reached!");
+				}
+
+				else {
+					Message = FString::Printf(TEXT("Limit for %s reached!"), *BlockName);
+				}
 
 				if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
 					GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
@@ -103,7 +112,13 @@ bool UInventoryComponent::AddBlockByType(EBlockType BrokenType)
 
 			SlotData.Count++;
 
-			FString Message = FString::Printf(TEXT("Received %s | Total Owned: %d"), *SlotData.DisplayName.ToString(), SlotData.Count);
+			if (BlockName.IsEmpty()) {
+				Message = FString::Printf(TEXT("Received | Total Owned: %d"), SlotData.Count);
+			}
+
+			else {
+				Message = FString::Printf(TEXT("Received %s | Total Owned: %d"), *BlockName, SlotData.Count);
+			}
 
 			if (AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(this))) {
 				GameMode->ShowPlayerMessage(FText::FromString(Message), 5.0f);
