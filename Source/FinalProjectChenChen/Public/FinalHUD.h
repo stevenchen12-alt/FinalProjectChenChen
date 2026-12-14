@@ -38,6 +38,9 @@ public:
 	int32 GetMoney() const;
 	
 	UFUNCTION(BlueprintPure, Category = "HUD Data")
+	int32 GetQuota() const;
+	
+	UFUNCTION(BlueprintPure, Category = "HUD Data")
 	bool IsRunPowerupActive() const;
 
 	UFUNCTION(BlueprintPure, Category = "HUD Data")

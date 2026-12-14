@@ -79,6 +79,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Timer")
     bool ResumeTimer();
+    
+    UFUNCTION()
+    UFinalGameInstance* GetFinalGameInstance();
 
 protected:
     // Index 0 = Day 1
@@ -146,6 +149,7 @@ protected:
     UPROPERTY()
     TObjectPtr<UNotificationWidget> ActiveNotificationWidget;
     
+
 private:
     bool bStartTimer = false;
 
@@ -174,6 +178,4 @@ private:
     void DebugLoseLevel();
     void DebugWinLevelLast();
     void DebugAddMoney();
-
-    UFinalGameInstance* GetFinalGameInstance();
 };

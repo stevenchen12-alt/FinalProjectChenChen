@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "InventoryComponent.h"
 #include "FinalCharacter.h"
+#include "FinalGameInstance.h"
 #include "Kismet/GameplayStatics.h"
 
 void AFinalHUD::BeginPlay()
@@ -59,6 +60,19 @@ int32 AFinalHUD::GetMoney() const
 		return GameMode->GetMoneyCollected();
 	}
 	return 0;
+}
+
+int32 AFinalHUD::GetQuota() const
+{
+	int32 Quota = 1000;
+
+	AFinalGameMode* GameMode = Cast<AFinalGameMode>(UGameplayStatics::GetGameMode(GetWorld()));
+	UFinalGameInstance* FinalGameInstance = GameMode->GetFinalGameInstance();
+
+	if (FinalGameInstance) {
+		Quota = FinalGameInstance->GetCurrentDayQuota();
+	}
+	return Quota;
 }
 
 void AFinalHUD::ShowHUD()
